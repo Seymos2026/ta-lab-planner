@@ -126,6 +126,21 @@ h2{font-size:17px; font-weight:700}
   letter-spacing:.08em; text-transform:uppercase; color:var(--alert); margin-top:2px}
 .poolbox.droptarget{border-color:var(--ok); box-shadow:0 0 0 3px var(--ok-soft)}
 .acts{margin-left:auto; display:flex; gap:7px; flex-wrap:wrap}
+.namesbar{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; align-items:center}
+.namesbar .nlabel{font-family:Archivo,sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--ink-2); margin-right:2px}
+.nfield{display:flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--surface);
+  border-radius:8px; padding:4px 10px 4px 9px}
+.nfield i{width:10px; height:10px; border-radius:3px; flex:none}
+.nfield.n1 i{background:var(--ta1)} .nfield.n2 i{background:var(--ta2)}
+.nfield.n3 i{background:var(--ta3)} .nfield.n4 i{background:var(--ta4)}
+.nfield input{border:0; background:transparent; color:var(--ink); font-family:"Source Sans 3",sans-serif;
+  font-size:13.5px; font-weight:600; width:138px; min-height:28px; padding:0}
+.nfield input::placeholder{color:var(--ink-3); font-weight:400}
+.nfield input:focus-visible{outline:none}
+.nfield:focus-within{border-color:var(--ta1); box-shadow:0 0 0 3px var(--ta1-soft)}
+
+
 .btn{border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:8px;
   padding:7px 12px; cursor:pointer; min-height:34px; font-family:Archivo,sans-serif; font-weight:600; font-size:12.5px}
 .btn:hover{color:var(--ink); border-color:var(--line-strong)}
@@ -197,6 +212,34 @@ h2{font-size:17px; font-weight:700}
 .notes b{color:var(--ink); font-weight:600}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+/* ---------- printed roster: one page per TA ---------- */
+#printwrap{display:none}
+@media print{
+  @page{size:297mm 210mm; margin:9mm}
+  :root{color-scheme:light}
+  html,body{background:#fff; color:#111}
+  .wrap > header, .wrap > section, .msg, .hint{display:none !important}
+  #printwrap{display:block}
+  .printpage{break-after:page; page-break-after:always; break-inside:avoid}
+  .printpage:last-child{break-after:auto; page-break-after:auto}
+  .ph{font-family:Archivo,Arial,sans-serif; font-size:19pt; font-weight:700; margin:0 0 1.5mm}
+  .psub{font-size:9.5pt; color:#555; margin:0 0 4mm; border-bottom:1pt solid #bbb; padding-bottom:2.5mm}
+  .gridwrap{overflow:visible; border:0; box-shadow:none; background:#fff}
+  .grid{min-width:0; width:100%; border-top:0 !important; padding:0}
+  #printwrap .gtitle{display:none !important}
+  .hours{position:static; border-bottom:1pt solid #999}
+  .hours span{font-size:7.5pt; padding:1.5mm 0 1.5mm 2px}
+  .drow{min-height:30mm; border-bottom:.5pt solid #ccc}
+  .slot{min-height:30mm; border-left:.5pt solid #ddd}
+  .dname{font-size:11pt; padding:2mm 2mm 2mm 3mm; background:#f1f3f6; border-right:1pt solid #999}
+  .blk{margin:1.6mm 1pt; padding:2mm 2.2mm; border-radius:3pt; box-shadow:none}
+  .blk .bx{display:none !important}
+  .blk .bc{font-size:9.5pt; white-space:normal; overflow:visible; text-overflow:clip} .blk .bn{font-size:8pt; -webkit-line-clamp:3; line-height:1.25}
+  .blk .bm{font-size:7.5pt; white-space:normal; overflow:visible; text-overflow:clip; margin-top:1.4mm}
+  .gempty{font-size:8pt; left:30mm}
+  .blk, .dname, .hours, .slot{-webkit-print-color-adjust:exact !important; print-color-adjust:exact !important}
+  .pfoot{margin-top:3mm; font-size:7.5pt; color:#777}
+}
 </style>
 
 <div class="wrap">
@@ -214,6 +257,7 @@ h2{font-size:17px; font-weight:700}
   </section>
 
   <section>
+    <div class="namesbar" id="namesbar"></div>
     <div class="tabar" id="tabar"></div>
     <div id="boards"></div>
     <div class="msg" id="msg"></div>
@@ -226,6 +270,8 @@ h2{font-size:17px; font-weight:700}
     </div>
   </section>
 
+  <div id="printwrap"></div>
+
   <section>
     <div class="shead"><h2>Notes</h2></div>
     <div class="notes">
@@ -237,7 +283,9 @@ h2{font-size:17px; font-weight:700}
         <li><b>Swapping</b> works when the TA you are aiming at has exactly one lab in the way at that hour and your lab can take its place: the two simply trade. Any block you can trade with is outlined and marked &ldquo;swap&rdquo; while you drag, so drop one straight onto the other. Drag a lab out of the strip onto an occupied hour and the occupant goes back to the strip instead.</li>
         <li id="nFour"></li>
         <li><b>The &ldquo;Lab rooms&rdquo; view</b> turns the same plan around: one week per room &mdash; HUB-115, HUB-117 and the rest &mdash; so you can see what a room is doing and which TA is in it. A dashed grey block is a session with no TA yet. Blocks there can still be dragged onto a TA button.</li>
-        <li>Your layout is kept in this browser, so you can close the page and come back to it.</li>
+        <li><b>Names</b> are yours to set. Type one into the Names row and it replaces &ldquo;TA 1&rdquo; everywhere &mdash; the selector, the grid headings, the room view and the printout. Leave a box empty and it stays &ldquo;TA n&rdquo;.</li>
+        <li><b>Download PDF</b> gives one landscape page per person: their name, scope, totals and their week. Anything still unassigned gets a final page. Choose &ldquo;Save as PDF&rdquo; as the destination in the print dialog. The button only appears on the hosted copy &mdash; the preview here cannot open a print dialog.</li>
+        <li>Your layout and names are kept in this browser, so you can close the page and come back to them.</li>
       </ul>
     </div>
   </section>
@@ -269,10 +317,15 @@ const TAS = [...new Set(LABS.map(l => l.ta).filter(t => t >= 0))].sort().length 
 const PROPOSAL = {};
 LABS.forEach(l => { if (l.ta >= 0) PROPOSAL[l.i] = l.ta; });
 
-let plan = {}, active = 0, picked = null, view = "one";
-try { const raw = localStorage.getItem(KEY); if (raw){ const o = JSON.parse(raw) || {}; plan = o.plan || {}; active = o.active || 0; } } catch(e) {}
+let plan = {}, active = 0, picked = null, view = "one", names = {};
+try { const raw = localStorage.getItem(KEY); if (raw){ const o = JSON.parse(raw) || {}; plan = o.plan || {}; active = o.active || 0; names = o.names || {}; } } catch(e) {}
 if (!Object.keys(plan).length) plan = Object.assign({}, PROPOSAL);
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({plan, active})); } catch(e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({plan, active, names})); } catch(e) {} };
+const SCOPES = ["Security & Computer Architecture","Programming & Software","Networks & Cloud","AI, Physics & Engineering"];
+const taName = t => (names[t] && names[t].trim()) ? names[t].trim() : "TA " + (t+1);
+function refreshNames(){
+  document.querySelectorAll("[data-taname]").forEach(el => { el.textContent = taName(+el.dataset.taname); });
+}
 
 const taOf = i => (plan[i] === undefined ? -1 : plan[i]);
 const blockers = (i, ta) => LABS[i].conf.filter(j => taOf(j) === ta);
@@ -300,7 +353,7 @@ function doSwap(i, ta, j){
   if (from >= 0) plan[j] = from; else delete plan[j];
   picked = null; save(); render();
   say(LABS[i].short + " \u2194 " + LABS[j].short + " \u2014 " +
-      (from >= 0 ? "TA " + (from+1) + " and TA " + (ta+1) + " traded that hour."
+      (from >= 0 ? taName(from) + " and " + taName(ta) + " traded that hour."
                  : LABS[j].short + " went back to the strip."), true);
 }
 /* assign if it fits, otherwise swap if the two can trade, otherwise explain */
@@ -315,7 +368,7 @@ function place(i, ta){
 function assign(i, ta){
   const b = blockers(i, ta);
   if (b.length){
-    say("TA " + (ta+1) + " already has " + b.map(j => LABS[j].short).join(", ") + " at that hour.");
+    say(taName(ta) + " already has " + b.map(j => LABS[j].short).join(", ") + " at that hour.");
     return false;
   }
   plan[i] = ta; picked = null; save(); render();
@@ -334,7 +387,7 @@ function drawPool(){
     const b = blockers(l.i, active);
     const sw = b.length ? swapPartner(l.i, active) : null;
     const cls = "chip" + (b.length ? (sw !== null ? " swapable" : " block") : "") + (picked === l.i ? " sel" : "");
-    const title = !b.length ? "Click to give to TA " + (active+1) + ", or drag it onto the grid"
+    const title = !b.length ? "Click to give to " + taName(active) + ", or drag it onto the grid"
       : sw !== null ? "Swap with " + LABS[sw].short + " \u2014 that one goes back to the strip"
       : "TA " + (active+1) + " is already booked: " + b.map(j => LABS[j].short).join(", ");
     return '<button class="'+cls+'" data-lab="'+l.i+'" draggable="'+(b.length && sw === null ? "false":"true")+'" title="'+esc(title)+'">' +
@@ -342,7 +395,7 @@ function drawPool(){
       '<span class="cn">'+esc(l.name)+'</span>' +
       '<span class="cw">'+DAYS.find(d => d[0]===l.day)[1].slice(0,3)+' '+fmt(l.st)+'–'+fmt(l.en)+'</span>' +
       '<span class="cr">'+esc(l.room)+' · '+l.enr+' students</span>' +
-      (b.length ? '<span class="cb">'+(sw !== null ? 'Swap with '+esc(LABS[sw].short) : 'TA '+(active+1)+' busy: '+esc(LABS[b[0]].short))+'</span>' : '') +
+      (b.length ? '<span class="cb">'+(sw !== null ? 'Swap with '+esc(LABS[sw].short) : esc(taName(active))+' busy: '+esc(LABS[b[0]].short))+'</span>' : '') +
       '</button>';
   }).join("");
 
@@ -352,7 +405,7 @@ function drawPool(){
     e.preventDefault();
     const i = +(e.dataTransfer.getData("text/plain") || picked);
     if (isNaN(i) || taOf(i) < 0) return;
-    const f = taOf(i); unassign(i); say(LABS[i].short + " taken off TA " + (f+1) + " and put back in the strip.", true);
+    const f = taOf(i); unassign(i); say(LABS[i].short + " taken off " + taName(f) + " and put back in the strip.", true);
   };
 
   document.getElementById("pool").querySelectorAll(".chip").forEach(c => {
@@ -372,15 +425,14 @@ function board(opts){
   /* opts: {ta} for a TA week, or {room} for a lab room's week */
   const isRoom = opts.room !== undefined;
   const ta = opts.ta;
-  const names = ["TA 1 — Security & Computer Architecture","TA 2 — Programming & Software","TA 3 — Networks & Cloud","TA 4 — AI, Physics & Engineering"];
   const g = isRoom ? LABS.filter(l => l.room === opts.room) : held(ta);
   const unplaced = isRoom ? g.filter(l => taOf(l.i) < 0).length : 0;
   const cls = isRoom ? "room" : "t"+(ta+1);
-  const title = isRoom ? opts.room : names[ta];
+  const title = isRoom ? esc(opts.room) : '<span data-taname="'+ta+'"></span> &mdash; ' + esc(SCOPES[ta]);
   const sub = g.length+' labs · '+g.length*2+' h · '+g.reduce((a,l) => a+l.enr,0)+' students' +
               (isRoom && unplaced ? ' · '+unplaced+' with no TA' : '');
   let html = '<div class="grid '+cls+'"'+(isRoom?'':' data-ta="'+ta+'"')+'>' +
-    '<div class="gtitle"><h3>'+esc(title)+'</h3><span class="gs">'+sub+'</span></div>';
+    '<div class="gtitle"><h3>'+title+'</h3><span class="gs">'+sub+'</span></div>';
   html += '<div class="hours"><span></span>';
   for (let h = 0; h < HN; h++){
     const hr = H0 + h; const ap = hr >= 12 ? "PM" : "AM"; const hh = hr%12===0 ? 12 : hr%12;
@@ -398,11 +450,11 @@ function board(opts){
       const t = taOf(l.i);
       html += '<div class="blk k'+(t+1)+'" draggable="true" data-lab="'+l.i+'" ' +
         'style="grid-column:'+(l.col+2)+' / span '+l.span+'" title="'+esc(l.name+" — "+l.room)+'">' +
-        (isRoom ? '' : '<button class="bx" data-rm="'+l.i+'" title="Send back to the strip">&times;</button>') +
+        (isRoom || opts.print ? '' : '<button class="bx" data-rm="'+l.i+'" title="Send back to the strip">&times;</button>') +
         '<span class="bc">'+esc(l.short)+'</span>' +
         '<span class="bn">'+esc(l.name)+'</span>' +
         '<span class="bm">'+(isRoom
-            ? (t >= 0 ? 'TA '+(t+1) : 'no TA yet')+' · '+fmt(l.st)+'–'+fmt(l.en)+' · '+l.enr
+            ? (t >= 0 ? '<span data-taname="'+t+'"></span>' : 'no TA yet')+' · '+fmt(l.st)+'–'+fmt(l.en)+' · '+l.enr
             : esc(l.room.replace("HUB-","H"))+' · '+fmt(l.st)+'–'+fmt(l.en)+' · '+l.enr) +
         '</span></div>';
     });
@@ -441,7 +493,7 @@ function drawBoards(){
       if (from === to){ clearTargets(); return; }
       const swapped = blockers(i, to).length && swapPartner(i, to) !== null;
       if (place(i, to) && !swapped)
-        say(l.short + (from >= 0 ? " moved from TA " + (from+1) : " given") + " to TA " + (to+1) + ".", true);
+        say(l.short + (from >= 0 ? " moved from " + taName(from) : " given") + " to " + taName(to) + ".", true);
       else if (!swapped) clearTargets();
     });
   });
@@ -498,20 +550,62 @@ function clearTargets(){
   picked = null; drawPool();
 }
 
+/* ---------- printable roster, one page per TA ---------- */
+/* the artifact preview cannot open a print dialog; the hosted copy can */
+const CAN_PRINT = (function(){ try { return window.top === window.self; } catch(e) { return false; } })();
+function buildPrint(){
+  const today = new Date().toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
+  const pages = TAS.map(t => {
+    const g = held(t);
+    return '<section class="printpage">' +
+      '<h2 class="ph">' + esc(taName(t)) + '</h2>' +
+      '<div class="psub">' + esc(SCOPES[t]) + ' &middot; Spring 2026&ndash;27 lab duties &middot; ' +
+        g.length + ' labs &middot; ' + g.length*2 + ' contact hours &middot; ' +
+        g.reduce((a,l) => a+l.enr, 0) + ' students</div>' +
+      '<div class="gridwrap">' + board({ta:t, print:true}) + '</div>' +
+      '<p class="pfoot">11 Jan &ndash; 30 Apr 2027 &middot; cross-listed labs shown under both codes &middot; printed ' + today + '</p>' +
+    '</section>';
+  });
+  const un = LABS.filter(l => taOf(l.i) < 0);
+  if (un.length) pages.push('<section class="printpage"><h2 class="ph">Not yet assigned</h2>' +
+    '<div class="psub">' + un.length + ' lab' + (un.length===1?'':'s') + ' with no TA</div><ul>' +
+    un.sort((a,b) => "MTWRF".indexOf(a.day)-"MTWRF".indexOf(b.day) || a.s-b.s).map(l =>
+      '<li>' + esc(DAYS.find(d => d[0]===l.day)[1]) + ' ' + fmt(l.st) + '&ndash;' + fmt(l.en) + ' &mdash; ' +
+      esc(l.short) + ', ' + esc(l.name) + ' (' + esc(l.room) + ', ' + l.enr + ' students)</li>').join("") +
+    '</ul></section>');
+  document.getElementById("printwrap").innerHTML = pages.join("");
+  refreshNames();
+}
+
+/* ---------- TA names ---------- */
+function drawNames(){
+  const bar = document.getElementById("namesbar");
+  bar.innerHTML = '<span class="nlabel">Names</span>' + TAS.map(t =>
+    '<label class="nfield n'+(t+1)+'"><i></i>' +
+    '<input type="text" id="taname'+t+'" value="'+esc(names[t] || "")+'" ' +
+    'placeholder="TA '+(t+1)+'" aria-label="Name for TA '+(t+1)+'"></label>').join("") +
+    '<span class="nlabel" style="margin-left:4px; text-transform:none; letter-spacing:0; font-weight:400">' +
+    'Type a real name and it replaces &ldquo;TA n&rdquo; everywhere, including the printout.</span>';
+  TAS.forEach(t => {
+    const el = document.getElementById("taname"+t);
+    el.addEventListener("input", () => { names[t] = el.value; save(); refreshNames(); });
+  });
+}
+
 /* ---------- TA bar ---------- */
 function drawBar(){
-  const names = ["TA 1","TA 2","TA 3","TA 4"];
   const scope = ["Security · Architecture","Programming · Software","Networks · Cloud","AI · Physics · Engineering"];
   let html = TAS.map(t => {
     const g = held(t);
     return '<button class="tapick p'+(t+1)+'" data-ta="'+t+'" aria-pressed="'+(t===active)+'">' +
-      '<span class="tt"><i class="sw"></i>'+names[t]+' — '+g.length+' labs</span>' +
+      '<span class="tt"><i class="sw"></i><span data-taname="'+t+'"></span> — '+g.length+' labs</span>' +
       '<span class="ts">'+g.length*2+' h · '+g.reduce((a,l)=>a+l.enr,0)+' students · '+esc(scope[t])+'</span></button>';
   }).join("");
   html += '<span class="acts"><span class="seg">' +
     [["one","One TA"],["all","All TAs"],["rooms","Lab rooms"]].map(([v,t]) =>
       '<button class="btn segb" data-view="'+v+'" aria-pressed="'+(view===v)+'">'+t+'</button>').join("") +
     '</span>' +
+    (CAN_PRINT ? '<button class="btn" id="bPdf">Download PDF</button>' : '') +
     '<button class="btn" id="bProp">Load my proposal</button>' +
     '<button class="btn" id="bClear">Clear all</button></span>';
   const bar = document.getElementById("tabar");
@@ -528,11 +622,17 @@ function drawBar(){
       if (from === ta){ clearTargets(); return; }
       const swapped = blockers(i, ta).length && swapPartner(i, ta) !== null;
       if (place(i, ta) && !swapped)
-        say(LABS[i].short + (from >= 0 ? " moved from TA " + (from+1) : " given") + " to TA " + (ta+1) + ".", true);
+        say(LABS[i].short + (from >= 0 ? " moved from " + taName(from) : " given") + " to " + taName(ta) + ".", true);
       else if (!swapped) clearTargets();
     });
   });
   bar.querySelectorAll(".segb").forEach(s => s.addEventListener("click", () => { view = s.dataset.view; render(); }));
+  const pdf = document.getElementById("bPdf");
+  if (pdf) pdf.addEventListener("click", () => {
+    buildPrint();
+    say("One page per person — choose \u201cSave as PDF\u201d as the destination.", true);
+    setTimeout(() => window.print(), 60);
+  });
   document.getElementById("bProp").addEventListener("click", () => { plan = Object.assign({}, PROPOSAL); save(); render(); });
   document.getElementById("bClear").addEventListener("click", () => { plan = {}; save(); render(); });
 }
@@ -555,7 +655,7 @@ function drawBar(){
     : '<b>No hour in the week runs more than three labs.</b>';
 })();
 
-function render(){ drawBar(); drawPool(); drawBoards(); }
+function render(){ drawNames(); drawBar(); drawPool(); drawBoards(); refreshNames(); }
 render();
 </script>
 
